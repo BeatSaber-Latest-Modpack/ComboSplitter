@@ -116,14 +116,30 @@ namespace ComboSplitter.Services
         {
             if (firstActivation)
             {
-                Transform goodCutsParent = resultsViewController.transform.Find("Container/ClearedInfo/GoodCuts");
+                // Fall back to the controller's own reference in case the hierarchy path changes between game versions
+                Transform? goodCutsParent = resultsViewController.transform.Find("Container/ClearedInfo/GoodCuts");
+                if (goodCutsParent == null && resultsViewController._goodCutsPercentageText != null)
+                {
+                    goodCutsParent = resultsViewController._goodCutsPercentageText.transform;
+                    // The hover hint needs a raycast target to receive pointer events
+                    resultsViewController._goodCutsPercentageText.raycastTarget = true;
+                    logger.Info("Results hover hint attached to the good cuts text (fallback).");
+                }
+                else if (goodCutsParent != null)
+                    logger.Info("Results hover hint attached to Container/ClearedInfo/GoodCuts.");
+
+                if (goodCutsParent == null)
+                {
+                    logger.Error("Could not find the good cuts display on the results screen; hover hint disabled.");
+                    return;
+                }
                 GameObject goodCutsGO = goodCutsParent.gameObject;
                 this.transform.SetParent(goodCutsParent);
                 resultsHoverHint = BeatSaberUI.DiContainer.InstantiateComponent<HoverHint>(goodCutsGO);
                 resultsHoverHint._hoverHintController._hoverHintPanel._text.horizontalAlignment = HorizontalAlignmentOptions.Center;
             }
 
-            if (addedToHierarchy)
+            if (addedToHierarchy && resultsHoverHint != null)
             {
                 resultsHoverHint!.enabled = config.ShowResultsHoverHint && config.Enabled; 
 

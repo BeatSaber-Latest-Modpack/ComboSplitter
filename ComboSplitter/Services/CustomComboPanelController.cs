@@ -95,7 +95,20 @@ namespace ComboSplitter.Services
             isSetup = false;
 
             // Use the controller's own text reference rather than a hierarchy path, which changed in 1.46.0
-            TextMeshProUGUI comboText = comboUIController!._comboText;
+            if (comboUIController == null)
+            {
+                // Expected when another mod (e.g. Counters+) hides or removes the base game combo counter.
+                // Per-hand stats are still tracked for the results screen hover hint.
+                logger.Debug("No active ComboUIController found (combo counter disabled?); skipping split combo display.");
+                return;
+            }
+
+            TextMeshProUGUI? comboText = comboUIController._comboText;
+            if (comboText == null)
+            {
+                logger.Error("ComboUIController has no combo text; skipping split combo display.");
+                return;
+            }
             var relativeTransform = comboText.transform;
 
             if (isMapOneHanded)

@@ -65,7 +65,7 @@ namespace ComboSplitter.Services
             colorScheme = gameplayCoreSceneSetupData.colorScheme;
             this.transform.SetParent(comboUIController?.transform);
 
-            isMapOneHanded = gameplayCoreSceneSetupData.beatmapKey.beatmapCharacteristic.serializedName == "OneSaber";
+            isMapOneHanded = gameplayCoreSceneSetupData.beatmapKey.characteristic == BeatmapCharacteristic.OneSaber;
             activeSaberType = playerSpecificSettings!.leftHanded ? "LeftSaber" : "RightSaber";
 
             if (practiceSettings != null)
@@ -94,14 +94,14 @@ namespace ComboSplitter.Services
         {
             isSetup = false;
 
-            var relativeTransform = comboUIController?.transform.Find("ComboCanvas/NumText");
+            // Use the controller's own text reference rather than a hierarchy path, which changed in 1.46.0
+            TextMeshProUGUI comboText = comboUIController!._comboText;
+            var relativeTransform = comboText.transform;
 
             if (isMapOneHanded)
             {
-                CurvedTextMeshPro tmp = relativeTransform!.GetComponent<CurvedTextMeshPro>();
-
                 if (config.UseSaberColorScheme)
-                    tmp!.color = playerSpecificSettings!.leftHanded ? colorScheme!.saberAColor : colorScheme!.saberBColor;
+                    comboText.color = playerSpecificSettings!.leftHanded ? colorScheme!.saberAColor : colorScheme!.saberBColor;
 
                 isSetup = true;
                 return;
@@ -111,8 +111,8 @@ namespace ComboSplitter.Services
             leftTextGo.layer = 5;
             GameObject rightTextGo = new GameObject("RightHandText");
             rightTextGo.layer = 5;
-            relativeTransform!.GetComponent<CurvedTextMeshPro>().enabled = false;
-            relativeTransform!.name = "Custom";
+            comboText.enabled = false;
+            relativeTransform.name = "Custom";
 
             leftText = leftTextGo.AddComponent<CurvedTextMeshPro>();
             leftText.fontStyle = FontStyles.Normal;
